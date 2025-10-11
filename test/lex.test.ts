@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Lexer, LexerResult, Token, TokenType } from '../src/lex';
+import { Lexer, LexerError, LexerResult, Token, TokenType } from '../src/lex';
 
 describe('Lexer', () => {
   function lex(input: string): LexerResult {
@@ -8,6 +8,10 @@ describe('Lexer', () => {
 
   function expectTokens(result: LexerResult, ...tokens: Token[]): void {
     expect(result.tokens).toEqual([...tokens, { type: TokenType.Eof }]);
+  }
+
+  function expectError(result: LexerResult, error: Partial<LexerError>): void {
+    expect(result.errors).toContainEqual(expect.objectContaining(error));
   }
 
   describe('Token', () => {
@@ -154,6 +158,80 @@ describe('Lexer', () => {
         { type: TokenType.Gt },
         { type: TokenType.String, value: 'value' }
       );
+    });
+  });
+
+  describe('Error handling', () => {
+    test.each([
+      ['PROJECT @ invalid', '@'],
+      ['test !', '!'],
+      ['// this is a comment', '/'],
+      ['# how about python', '#'],
+      ['what??', '?'],
+    ])('should report unexpected characters - %s', (input, char) => {
+      const res = lex(input);
+      expectError(res, { message: expect.stringContaining(`Unexpected character '${char}'`) });
+    });
+
+    test.each(["'", '"', 'test "', '" test', "'test"])('should report unterminated string - %s', input => {
+      const res = lex(input);
+      expectError(res, { message: expect.stringContaining('Unterminated string') });
+    });
+  });
+
+  describe('Edge cases', () => {
+    test('should handle empty input', () => {
+      const res = lex('');
+      expect(res.tokens).toHaveLength(1);
+      expect(res.tokens).toEqual([{ type: TokenType.Eof }]);
+    });
+
+    test('should handle only whitespace', () => {
+      const res = lex('   \t\n   \r\n   ');
+      expect(res.tokens).toHaveLength(1);
+      expect(res.tokens).toEqual([{ type: TokenType.Eof }]);
+    });
+
+    test('should handle extraneous whitespace', () => {
+      const res = lex('  project     col1  , col2 \n filter \n\n\n col2 \t >= \r\n 500\t\t');
+      expectTokens(
+        res,
+        { type: TokenType.Project },
+        { type: TokenType.Identifier, value: 'col1' },
+        { type: TokenType.Comma },
+        { type: TokenType.Identifier, value: 'col2' },
+        { type: TokenType.Filter },
+        { type: TokenType.Identifier, value: 'col2' },
+        { type: TokenType.Gte },
+        { type: TokenType.Number, value: 500 }
+      );
+    });
+
+    test.each([
+      ['"café"', 'café'],
+      ['"🚀"', '🚀'],
+      ["'αβγ'", 'αβγ'],
+    ])('should handle unicode characters in strings - %s', (input, expected) => {
+      const res = lex(input);
+      expectTokens(res, { type: TokenType.String, value: expected });
+    });
+
+    test.each<[string, Token[]]>([
+      ['>>', [{ type: TokenType.Gt }, { type: TokenType.Gt }]],
+      ['<<', [{ type: TokenType.Lt }, { type: TokenType.Lt }]],
+      ['==', [{ type: TokenType.Eq }, { type: TokenType.Eq }]],
+    ])('should handle multiple operators of the same type next to each other - "%s"', (input, tokens) => {
+      const res = lex(input);
+      expectTokens(res, ...tokens);
+    });
+
+    test.each<[string, Token[]]>([
+      ['> =', [{ type: TokenType.Gt }, { type: TokenType.Eq }]],
+      ['< =', [{ type: TokenType.Lt }, { type: TokenType.Eq }]],
+      ['! =', [{ type: TokenType.Eq }]],
+    ])('should handle operators with spaces as separate tokens - "%s"', (input, tokens) => {
+      const res = lex(input);
+      expectTokens(res, ...tokens);
     });
   });
 });
