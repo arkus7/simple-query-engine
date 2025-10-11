@@ -123,7 +123,7 @@ export class Lexer {
         this.readStringToken();
         break;
       default:
-        if (this.isDigit(char)) {
+        if (this.isDigit(char) || char === '-') {
           this.readNumberToken();
         } else if (this.isAlphaNumeric(char)) {
           this.readIdentifierToken();

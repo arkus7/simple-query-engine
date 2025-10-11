@@ -69,6 +69,10 @@ describe('Lexer', () => {
         ['100.0', 100.0],
         ['999.999', 999.999],
         ['0.0', 0],
+        ['007', 7],
+        ['00.5', 0.5],
+        ['-5', -5],
+        ['-3.14', -3.14],
       ])('should tokenize number - %s', (input, expected) => {
         const res = lex(input);
         expectTokens(res, { type: TokenType.Number, value: expected });
