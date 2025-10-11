@@ -14,8 +14,8 @@
     "prebuild": "npm run clean",
     "lint": "eslint src/**/*.ts",
     "lint:fix": "eslint src/**/*.ts --fix",
-    "format": "prettier --write src/**/*.ts",
-    "format:check": "prettier --check src/**/*.ts",
+    "format": "prettier --write {src,test}/**/*.ts",
+    "format:check": "prettier --check {src,test}/**/*.ts",
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage"
