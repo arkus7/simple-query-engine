@@ -41,14 +41,6 @@ export class Lexer {
     return { tokens: this.tokens, errors: this.errors };
   }
 
-  public getTokens(): Token[] {
-    return this.tokens;
-  }
-
-  public getErrors(): LexerError[] {
-    return this.errors;
-  }
-
   private readToken(): void {
     const char = this.currentChar();
     if (this.isWhitespace(char)) {

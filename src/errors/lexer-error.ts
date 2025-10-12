@@ -19,8 +19,4 @@ export const LexerError = {
       context: `...${context}...`,
     };
   },
-
-  mapToString(error: LexerError): string {
-    return `${error.message} (context: ${error.context})`;
-  },
 };
