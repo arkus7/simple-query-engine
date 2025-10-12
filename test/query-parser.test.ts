@@ -258,6 +258,7 @@ describe('QueryParser', () => {
         const result = parse(tokens);
 
         expect(result.projection).toHaveLength(2);
+        expect(result.projection).toEqual(['col1', 'col2']);
       });
 
       test('should return projection in the same order as specified in query', () => {

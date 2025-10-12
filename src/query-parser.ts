@@ -47,52 +47,11 @@ export class QueryParser {
   public parse(): Query {
     this.consume(TokenType.Project);
 
-    const projection: Set<string> = new Set();
+    const projection = this.parseProjection();
     const condition: Partial<FilterCondition> = {};
 
-    while (true) {
-      const ident = this.consume(TokenType.Identifier);
-      projection.add(ident.value);
-
-      if (this.peek()?.type === TokenType.Comma) {
-        this.consume(TokenType.Comma);
-        continue;
-      }
-      break;
-    }
-
     if (this.peek()?.type === TokenType.Filter) {
-      this.consume(TokenType.Filter);
-
-      const ident = this.consume(TokenType.Identifier);
-      const op = this.consume(TokenType.Operator);
-      const value = this.consume();
-      if (!value) {
-        return this.unexpectedEnd();
-      }
-      switch (value.type) {
-        case TokenType.Number:
-        case TokenType.String:
-          condition.value = {
-            type: FilterConditionValueType.Literal,
-            data: value.value,
-          };
-          break;
-        case TokenType.Identifier:
-          condition.value = {
-            type: FilterConditionValueType.Column,
-            data: value.value,
-          };
-          break;
-        default:
-          return this.unexpectedTokenType({
-            expected: [TokenType.String, TokenType.Number, TokenType.Identifier],
-            received: value.type,
-          });
-      }
-
-      condition.column = ident.value;
-      condition.op = this.toFilterOperator(op.value);
+      this.parseFilter(condition);
     }
 
     this.consume(TokenType.Eof);
@@ -106,6 +65,51 @@ export class QueryParser {
     }
 
     return query;
+  }
+
+  private parseProjection(): Set<string> {
+    const projection = new Set<string>();
+
+    do {
+      const ident = this.consume(TokenType.Identifier);
+      projection.add(ident.value);
+    } while (this.peek()?.type === TokenType.Comma && this.consume(TokenType.Comma));
+
+    return projection;
+  }
+
+  private parseFilter(condition: Partial<FilterCondition>): void {
+    this.consume(TokenType.Filter);
+
+    const ident = this.consume(TokenType.Identifier);
+    const op = this.consume(TokenType.Operator);
+    const value = this.consume();
+    if (!value) {
+      return this.unexpectedEnd();
+    }
+    switch (value.type) {
+      case TokenType.Number:
+      case TokenType.String:
+        condition.value = {
+          type: FilterConditionValueType.Literal,
+          data: value.value,
+        };
+        break;
+      case TokenType.Identifier:
+        condition.value = {
+          type: FilterConditionValueType.Column,
+          data: value.value,
+        };
+        break;
+      default:
+        return this.unexpectedTokenType({
+          expected: [TokenType.String, TokenType.Number, TokenType.Identifier],
+          received: value.type,
+        });
+    }
+
+    condition.column = ident.value;
+    condition.op = this.toFilterOperator(op.value);
   }
 
   private peek(): Token | undefined {
