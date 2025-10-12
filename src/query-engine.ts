@@ -20,6 +20,10 @@ export class QueryEngine<T extends Record<string, any>> {
   public execute(query: string): QueryResult<Partial<T>> {
     const internalQuery = this.parseQuery(query);
 
+    if (this.data.length === 0) {
+      return { data: [] };
+    }
+
     this.validateColumnsExistence(internalQuery);
     if (internalQuery.filter) {
       this.validateFilterTypes(internalQuery.filter);
