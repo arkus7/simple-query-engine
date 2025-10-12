@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Operator, Token, TokenType } from '../src/token';
-import { FilterConditionValueType, FilterOperator, Query, QueryParser, QueryParserError } from '../src/query-parser';
+import { ColumnValue, FilterConditionValueType, FilterOperator, LiteralValue, Query, QueryParser, QueryParserError } from '../src/query-parser';
 
 describe('QueryParser', () => {
   describe('#parse', () => {
@@ -40,7 +40,7 @@ describe('QueryParser', () => {
         expect(result.filter?.column).toEqual('col2');
         expect(result.filter?.op).toEqual(FilterOperator.Eq);
         expect(result.filter?.value.type).toEqual(FilterConditionValueType.Literal);
-        expect(result.filter?.value.data).toEqual(42);
+        expect((result.filter?.value as LiteralValue).literal).toEqual(42);
       });
 
       test('should parse query with column name in filter', () => {
@@ -61,7 +61,7 @@ describe('QueryParser', () => {
         expect(result.filter?.column).toEqual('col2');
         expect(result.filter?.op).toEqual(FilterOperator.Eq);
         expect(result.filter?.value.type).toEqual(FilterConditionValueType.Column);
-        expect(result.filter?.value.data).toEqual('col3');
+        expect((result.filter?.value as ColumnValue).columnName).toEqual('col3');
       });
 
       test('should parse multiple columns in projection', () => {
@@ -153,7 +153,7 @@ describe('QueryParser', () => {
 
         expect(result.filter?.op).toEqual(FilterOperator.Eq);
         expect(result.filter?.value.type).toEqual(FilterConditionValueType.Literal);
-        expect(result.filter?.value.data).toEqual('John');
+        expect((result.filter?.value as LiteralValue).literal).toEqual('John');
       });
 
       test('should parse number value in filter', () => {
@@ -171,7 +171,7 @@ describe('QueryParser', () => {
 
         expect(result.filter?.op).toEqual(FilterOperator.Eq);
         expect(result.filter?.value.type).toEqual(FilterConditionValueType.Literal);
-        expect(result.filter?.value.data).toEqual(18);
+        expect((result.filter?.value as LiteralValue).literal).toEqual(18);
       });
     });
 
@@ -296,7 +296,7 @@ describe('QueryParser', () => {
         const result = parse(tokens);
 
         expect(result.filter?.value.type).toEqual(FilterConditionValueType.Literal);
-        expect(result.filter?.value.data).toEqual(0);
+        expect((result.filter?.value as LiteralValue).literal).toEqual(0);
       });
 
       test('should handle filter with empty string value', () => {
@@ -313,7 +313,7 @@ describe('QueryParser', () => {
         const result = parse(tokens);
 
         expect(result.filter?.value.type).toEqual(FilterConditionValueType.Literal);
-        expect(result.filter?.value.data).toEqual('');
+        expect((result.filter?.value as LiteralValue).literal).toEqual('');
       });
     });
 

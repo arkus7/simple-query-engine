@@ -14,9 +14,19 @@ export enum FilterConditionValueType {
   Column = 'column',
 }
 
+export type LiteralValue = {
+  type: FilterConditionValueType.Literal;
+  literal: number | string;
+};
+
+export type ColumnValue = {
+  type: FilterConditionValueType.Column;
+  columnName: string;
+};
+
 export type FilterConditionValue =
-  | { type: FilterConditionValueType.Literal; data: number | string }
-  | { type: FilterConditionValueType.Column; data: string };
+  | LiteralValue
+  | ColumnValue;
 
 export interface FilterCondition {
   column: string;
@@ -92,13 +102,13 @@ export class QueryParser {
       case TokenType.String:
         condition.value = {
           type: FilterConditionValueType.Literal,
-          data: value.value,
+          literal: value.value,
         };
         break;
       case TokenType.Identifier:
         condition.value = {
           type: FilterConditionValueType.Column,
-          data: value.value,
+          columnName: value.value,
         };
         break;
       default:
