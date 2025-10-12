@@ -1,38 +1,12 @@
 // PROJECT col1, col2 FILTER col3 > "value"
 
+import { LexerError } from './errors/lexer-error';
 import { Operator, Token, TokenType } from './token';
 
 export type Keyword = TokenType.Project | TokenType.Filter;
 const KEYWORDS: Record<string, Keyword> = {
   project: TokenType.Project,
   filter: TokenType.Filter,
-};
-
-export interface LexerError {
-  message: string;
-  position: number;
-  context: string;
-}
-
-export const LexerError = {
-  unexpectedCharacter(char: string, position: number, context: string): LexerError {
-    return {
-      message: `Unexpected character '${char}' at position ${position}`,
-      position,
-      context: `...${context}${char}...`,
-    };
-  },
-  unterminatedString(startingPosition: number, context: string): LexerError {
-    return {
-      message: `Unterminated string started at position ${startingPosition}`,
-      position: startingPosition,
-      context: `...${context}...`,
-    };
-  },
-
-  mapToString(error: LexerError): string {
-    return `${error.message} (context: ${error.context})`;
-  },
 };
 
 export interface LexerResult {

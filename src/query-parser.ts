@@ -1,3 +1,4 @@
+import { QueryParserError } from './errors/query-parser-error';
 import { Operator, Token, TokenType } from './token';
 
 export enum FilterOperator {
@@ -35,13 +36,6 @@ export interface FilterCondition {
 export interface Query {
   projection: string[];
   filter?: FilterCondition;
-}
-
-export class QueryParserError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'QueryParserError';
-  }
 }
 
 export class QueryParser {

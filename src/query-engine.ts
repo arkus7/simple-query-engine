@@ -1,54 +1,11 @@
 import { ColumnSchemaInference, ColumnType } from './column-schema-inference';
+import { QueryError, QueryErrorType, SyntaxErrorDetail } from './errors/query-error';
+import { QueryParserError } from './errors/query-parser-error';
 import { Lexer } from './lex';
-import {
-  FilterCondition,
-  FilterConditionValueType,
-  FilterOperator,
-  Query,
-  QueryParser,
-  QueryParserError,
-} from './query-parser';
+import { FilterCondition, FilterConditionValueType, FilterOperator, Query, QueryParser } from './query-parser';
 
 export interface QueryResult<T> {
   data: T[];
-}
-
-export interface SyntaxErrorDetail {
-  message: string;
-  position?: number;
-  context?: string;
-}
-
-export type QueryError =
-  | { type: 'syntax'; errors: SyntaxErrorDetail[] }
-  | { type: 'unknown_column'; columnName: string }
-  | {
-      type: 'invalid_data_type';
-      column: string;
-      expectedType: string;
-      receivedType: string;
-      valueColumn: string | undefined;
-    };
-
-export class QueryEngineError extends Error {
-  constructor(public readonly details: QueryError) {
-    super(QueryEngineError.formatMessage(details));
-    this.name = 'QueryEngineError';
-  }
-
-  private static formatMessage(details: QueryError): string {
-    switch (details.type) {
-      case 'syntax':
-        return `Syntax error: ${details.errors.map(e => e.message).join('; ')}`;
-      case 'unknown_column':
-        return `Unknown column: ${details.columnName}`;
-      case 'invalid_data_type':
-        if (details.valueColumn) {
-          return `Type mismatch in filter: column '${details.column}' (${details.expectedType}) cannot be compared with column '${details.valueColumn}' (${details.receivedType})`;
-        }
-        return `Type mismatch in filter: column '${details.column}' (${details.expectedType}) cannot be compared with value of type ${details.receivedType}`;
-    }
-  }
 }
 
 export class QueryEngine<T extends Record<string, any>> {
@@ -94,15 +51,15 @@ export class QueryEngine<T extends Record<string, any>> {
         position: e.position,
         context: e.context,
       }));
-      throw new QueryEngineError({ type: 'syntax', errors: syntaxErrors });
+      throw new QueryError({ type: QueryErrorType.Syntax, errors: syntaxErrors });
     }
 
     try {
       return new QueryParser(tokens).parse();
     } catch (e) {
       if (e instanceof QueryParserError) {
-        throw new QueryEngineError({
-          type: 'syntax',
+        throw new QueryError({
+          type: QueryErrorType.Syntax,
           errors: [{ message: e.message }],
         });
       }
@@ -125,7 +82,7 @@ export class QueryEngine<T extends Record<string, any>> {
 
     for (const col of columnsInQuery.values()) {
       if (!this.columns.has(col)) {
-        throw new QueryEngineError({ type: 'unknown_column', columnName: col });
+        throw new QueryError({ type: QueryErrorType.UnknownColumn, columnName: col });
       }
     }
   }
@@ -138,8 +95,8 @@ export class QueryEngine<T extends Record<string, any>> {
         : typeof filter.value.literal;
 
     if (valueType !== columnType) {
-      throw new QueryEngineError({
-        type: 'invalid_data_type',
+      throw new QueryError({
+        type: QueryErrorType.InvalidDataType,
         column: filter.column,
         expectedType: columnType!,
         receivedType: valueType!,
