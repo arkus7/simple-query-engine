@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { Operator, Token, TokenType } from '../src/token';
-import { ColumnValue, FilterConditionValueType, FilterOperator, LiteralValue, Query, QueryParser, QueryParserError } from '../src/query-parser';
+import {
+  ColumnValue,
+  FilterConditionValueType,
+  FilterOperator,
+  LiteralValue,
+  Query,
+  QueryParser,
+} from '../src/query-parser';
 
 describe('QueryParser', () => {
   describe('#parse', () => {

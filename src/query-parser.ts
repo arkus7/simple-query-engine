@@ -24,9 +24,7 @@ export type ColumnValue = {
   columnName: string;
 };
 
-export type FilterConditionValue =
-  | LiteralValue
-  | ColumnValue;
+export type FilterConditionValue = LiteralValue | ColumnValue;
 
 export interface FilterCondition {
   column: string;
