@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { Lexer, LexerError, LexerResult } from '../src/lex';
+import { Lexer, LexerResult } from '../src/lex';
 import { Operator, Token, TokenType } from '../src/token';
+import { LexerError } from '../src/errors/lexer-error';
 
 describe('Lexer', () => {
   function lex(input: string): LexerResult {

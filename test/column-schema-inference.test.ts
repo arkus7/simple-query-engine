@@ -20,7 +20,7 @@ describe('ColumnSchemaInference', () => {
     test('should infer columns from two rows', () => {
       const data = [
         { id: 1, name: 'Alice', age: 25 },
-        { name: 'Bob', age: 30, },
+        { name: 'Bob', age: 30 },
       ];
       const result = ColumnSchemaInference.infer(data);
 
@@ -101,6 +101,7 @@ describe('ColumnSchemaInference', () => {
 
   describe('sampling strategy', () => {
     test('should use first-middle-last sampling strategy', () => {
+      // prettier-ignore
       const data = [
         { col1: 'first' },
         {},
@@ -123,6 +124,7 @@ describe('ColumnSchemaInference', () => {
     });
 
     test('should sample first-middle-last with different types', () => {
+      // prettier-ignore
       const data = [
         { id: 1 },
         {},
@@ -177,6 +179,7 @@ describe('ColumnSchemaInference', () => {
     });
 
     test('should use first non-undefined value for type', () => {
+      // prettier-ignore
       const data = [
         { value: undefined },
         { value: undefined },
