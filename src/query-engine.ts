@@ -13,14 +13,7 @@ export class QueryEngine<T extends Record<string, any>> {
 
   constructor(data: T[]) {
     this.data = data;
-    
-    // FIXME: this feels brittle, define better strat
-    const keys = Object.keys(data[0] ?? {});
-    for (const key of keys) {
-      if (data[0]) {
-        this.columns.set(key, typeof data[0][key] as ColumnType);
-      }
-    }
+    this.initializeColumns(data);
   }
 
   public execute(query: string): QueryResult<Partial<T>> {
@@ -45,6 +38,50 @@ export class QueryEngine<T extends Record<string, any>> {
     return {
       data: results,
     }
+  }
+
+  private initializeColumns(data: T[]): void {
+    const sampleIndices = this.getSampleIndices(data.length);
+    const columnNames = this.getColumnNames(data, sampleIndices);
+    this.storeColumnsWithTypes(columnNames, sampleIndices, data);
+  }
+
+  private storeColumnsWithTypes(columnNames: Set<string>, sampleIndices: number[], data: T[]): void {
+    for (const name of columnNames) {
+      for (const index of sampleIndices) {
+        const element = data[index];
+        if (element && element[name] !== undefined) {
+          this.columns.set(name, typeof element[name] as ColumnType);
+          // first non-undefined value found is fine since the data should not have mixed types
+          break;
+        }
+      }
+    }
+  }
+
+  private getColumnNames(data: T[], sampleIndices: number[]): Set<string> {
+    const allKeys = new Set<string>();
+
+    for (const index of sampleIndices) {
+      const element = data[index];
+      if (element) {
+        Object.keys(element).forEach(key => allKeys.add(key));
+      }
+    }
+    return allKeys;
+  }
+
+  private getSampleIndices(length: number): number[] {
+    if (length === 0) return [];
+    if (length === 1) return [0];
+    if (length === 2) return [0, 1];
+    
+    const first = 0;
+    const middle = Math.floor(length / 2);
+    const last = length - 1;
+    
+    const indices = [first, middle, last];
+    return [...new Set(indices)];
   }
 
   private parseQuery(query: string): Query {
