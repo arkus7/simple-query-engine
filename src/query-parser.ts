@@ -9,10 +9,19 @@ export enum FilterOperator {
   Ne = '!=',
 }
 
+export enum FilterConditionValueType {
+  Literal = 'literal',
+  Column = 'column',
+}
+
+export type FilterConditionValue =
+  | { type: FilterConditionValueType.Literal; data: number | string }
+  | { type: FilterConditionValueType.Column; data: string };
+
 export interface FilterCondition {
   column: string;
   op: FilterOperator;
-  value: string | number;
+  value: FilterConditionValue;
 }
 
 export interface Query {
@@ -64,10 +73,22 @@ export class QueryParser {
       switch (value.type) {
         case TokenType.Number:
         case TokenType.String:
-          condition.value = value.value;
+          condition.value = {
+            type: FilterConditionValueType.Literal,
+            data: value.value,
+          };
+          break;
+        case TokenType.Identifier:
+          condition.value = {
+            type: FilterConditionValueType.Column,
+            data: value.value,
+          };
           break;
         default:
-          return this.unexpectedTokenType({ expected: [TokenType.String, TokenType.Number], received: value.type });
+          return this.unexpectedTokenType({
+            expected: [TokenType.String, TokenType.Number, TokenType.Identifier],
+            received: value.type,
+          });
       }
 
       condition.column = ident.value;
@@ -94,6 +115,10 @@ export class QueryParser {
   private consume<TT extends TokenType>(expectedTokenType?: TT): Extract<Token, { type: TT }> {
     const token = this.tokens[this.position++];
     if (!token) {
+      return this.unexpectedEnd();
+    }
+
+    if (token.type === TokenType.Eof && expectedTokenType !== token.type) {
       return this.unexpectedEnd();
     }
 
@@ -131,9 +156,9 @@ export class QueryParser {
   private unexpectedTokenType({ received, expected }: { received: TokenType; expected: TokenType[] }): never {
     let message: string;
     if (expected.length > 1) {
-      message = `Expected one of ${expected.join(',')} token, got ${received}`;
+      message = `Expected one of <${expected.join(',')}> token, got <${received}>`;
     } else {
-      message = `Expected ${expected[0]} token, got ${received}`;
+      message = `Expected <${expected[0]}> token, got <${received}>`;
     }
 
     throw new QueryParserError(message);
