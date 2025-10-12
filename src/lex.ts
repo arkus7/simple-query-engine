@@ -1,20 +1,6 @@
 // PROJECT col1, col2 FILTER col3 > "value"
 
-export enum TokenType {
-  Project = 'project',
-  Filter = 'filter',
-  Identifier = 'identifier',
-  String = 'string',
-  Number = 'number',
-  Comma = 'comma',
-  Gt = 'gt',
-  Gte = 'gte',
-  Lt = 'lt',
-  Lte = 'lte',
-  Eq = 'eq',
-  Ne = 'ne',
-  Eof = 'eof',
-}
+import { Operator, Token, TokenType } from './token';
 
 export type Keyword = TokenType.Project | TokenType.Filter;
 const KEYWORDS: Record<string, Keyword> = {
@@ -44,14 +30,6 @@ export const LexerError = {
     };
   },
 };
-
-export type Token =
-  | { type: TokenType.Number; value: number }
-  | { type: TokenType.String; value: string }
-  | { type: TokenType.Identifier; value: string }
-  | {
-      type: Exclude<TokenType, TokenType.Number | TokenType.String | TokenType.Identifier>;
-    };
 
 export interface LexerResult {
   tokens: Token[];
@@ -111,7 +89,7 @@ export class Lexer {
         this.readLessThanToken();
         break;
       case '=':
-        this.addToken({ type: TokenType.Eq });
+        this.addToken({ type: TokenType.Operator, value: Operator.Eq });
         this.advance();
         break;
       case ',':
@@ -137,27 +115,27 @@ export class Lexer {
 
   private readLessThanToken() {
     if (this.peekNext() === '=') {
-      this.addToken({ type: TokenType.Lte });
+      this.addToken({ type: TokenType.Operator, value: Operator.Lte });
       this.advance();
     } else {
-      this.addToken({ type: TokenType.Lt });
+      this.addToken({ type: TokenType.Operator, value: Operator.Lt });
     }
     this.advance();
   }
 
   private readGreaterThanToken() {
     if (this.peekNext() === '=') {
-      this.addToken({ type: TokenType.Gte });
+      this.addToken({ type: TokenType.Operator, value: Operator.Gte });
       this.advance();
     } else {
-      this.addToken({ type: TokenType.Gt });
+      this.addToken({ type: TokenType.Operator, value: Operator.Gt });
     }
     this.advance();
   }
 
   private readNotEqualToken() {
     if (this.peekNext() === '=') {
-      this.addToken({ type: TokenType.Ne });
+      this.addToken({ type: TokenType.Operator, value: Operator.Ne });
       this.advance();
     } else {
       this.addError(LexerError.unexpectedCharacter('!', this.current, this.errorContext()));

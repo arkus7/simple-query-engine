@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { Lexer, LexerError, LexerResult, Token, TokenType } from '../src/lex';
+import { Lexer, LexerError, LexerResult } from '../src/lex';
+import { Operator, Token, TokenType } from '../src/token';
 
 describe('Lexer', () => {
   function lex(input: string): LexerResult {
@@ -93,32 +94,32 @@ describe('Lexer', () => {
     describe('Operators', () => {
       test('should tokenize greater than', () => {
         const res = lex('>');
-        expectTokens(res, { type: TokenType.Gt });
+        expectTokens(res, { type: TokenType.Operator, value: Operator.Gt });
       });
 
       test('should tokenize greater than or equal', () => {
         const res = lex('>=');
-        expectTokens(res, { type: TokenType.Gte });
+        expectTokens(res, { type: TokenType.Operator, value: Operator.Gte });
       });
 
       test('should tokenize less than', () => {
         const res = lex('<');
-        expectTokens(res, { type: TokenType.Lt });
+        expectTokens(res, { type: TokenType.Operator, value: Operator.Lt });
       });
 
       test('should tokenize less than or equal', () => {
         const res = lex('<=');
-        expectTokens(res, { type: TokenType.Lte });
+        expectTokens(res, { type: TokenType.Operator, value: Operator.Lte });
       });
 
       test('should tokenize equal', () => {
         const res = lex('=');
-        expectTokens(res, { type: TokenType.Eq });
+        expectTokens(res, { type: TokenType.Operator, value: Operator.Eq });
       });
 
       test('should tokenize not equal', () => {
         const res = lex('!=');
-        expectTokens(res, { type: TokenType.Ne });
+        expectTokens(res, { type: TokenType.Operator, value: Operator.Ne });
       });
     });
   });
@@ -140,7 +141,7 @@ describe('Lexer', () => {
         res,
         { type: TokenType.Filter },
         { type: TokenType.Identifier, value: 'col3' },
-        { type: TokenType.Gt },
+        { type: TokenType.Operator, value: Operator.Gt },
         { type: TokenType.Number, value: 5 }
       );
     });
@@ -155,7 +156,7 @@ describe('Lexer', () => {
         { type: TokenType.Identifier, value: 'col2' },
         { type: TokenType.Filter },
         { type: TokenType.Identifier, value: 'col3' },
-        { type: TokenType.Gt },
+        { type: TokenType.Operator, value: Operator.Gt },
         { type: TokenType.String, value: 'value' }
       );
     });
@@ -202,7 +203,7 @@ describe('Lexer', () => {
         { type: TokenType.Identifier, value: 'col2' },
         { type: TokenType.Filter },
         { type: TokenType.Identifier, value: 'col2' },
-        { type: TokenType.Gte },
+        { type: TokenType.Operator, value: Operator.Gte },
         { type: TokenType.Number, value: 500 }
       );
     });
@@ -217,18 +218,48 @@ describe('Lexer', () => {
     });
 
     test.each<[string, Token[]]>([
-      ['>>', [{ type: TokenType.Gt }, { type: TokenType.Gt }]],
-      ['<<', [{ type: TokenType.Lt }, { type: TokenType.Lt }]],
-      ['==', [{ type: TokenType.Eq }, { type: TokenType.Eq }]],
+      [
+        '>>',
+        [
+          { type: TokenType.Operator, value: Operator.Gt },
+          { type: TokenType.Operator, value: Operator.Gt },
+        ],
+      ],
+      [
+        '<<',
+        [
+          { type: TokenType.Operator, value: Operator.Lt },
+          { type: TokenType.Operator, value: Operator.Lt },
+        ],
+      ],
+      [
+        '==',
+        [
+          { type: TokenType.Operator, value: Operator.Eq },
+          { type: TokenType.Operator, value: Operator.Eq },
+        ],
+      ],
     ])('should handle multiple operators of the same type next to each other - "%s"', (input, tokens) => {
       const res = lex(input);
       expectTokens(res, ...tokens);
     });
 
     test.each<[string, Token[]]>([
-      ['> =', [{ type: TokenType.Gt }, { type: TokenType.Eq }]],
-      ['< =', [{ type: TokenType.Lt }, { type: TokenType.Eq }]],
-      ['! =', [{ type: TokenType.Eq }]],
+      [
+        '> =',
+        [
+          { type: TokenType.Operator, value: Operator.Gt },
+          { type: TokenType.Operator, value: Operator.Eq },
+        ],
+      ],
+      [
+        '< =',
+        [
+          { type: TokenType.Operator, value: Operator.Lt },
+          { type: TokenType.Operator, value: Operator.Eq },
+        ],
+      ],
+      ['! =', [{ type: TokenType.Operator, value: Operator.Eq }]],
     ])('should handle operators with spaces as separate tokens - "%s"', (input, tokens) => {
       const res = lex(input);
       expectTokens(res, ...tokens);
