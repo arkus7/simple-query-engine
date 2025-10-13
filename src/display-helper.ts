@@ -33,3 +33,7 @@ export function displayResults(data: Record<string, any>[]): void {
 
   console.log(`\n(${data.length} row${data.length === 1 ? '' : 's'})`);
 }
+
+export function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}

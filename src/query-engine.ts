@@ -8,7 +8,7 @@ export interface QueryResult<T> {
   data: T[];
 }
 
-export class QueryEngine<T extends Record<string, any>> {
+export class QueryEngine<T extends Record<string, any> = Record<string, any>> {
   private data: T[];
   private columns: Map<string, ColumnType>;
 
