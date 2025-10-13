@@ -1,8 +1,9 @@
 const MIN_COLUMN_WIDTH = 5;
 
 export function displayResults(data: Record<string, any>[]): void {
+  console.log();
   if (data.length === 0) {
-    console.log('No results found.');
+    console.log('No results found.\n');
     return;
   }
 
@@ -31,7 +32,7 @@ export function displayResults(data: Record<string, any>[]): void {
     console.log(rowStr);
   }
 
-  console.log(`\n(${data.length} row${data.length === 1 ? '' : 's'})`);
+  console.log(`\n(${data.length} row${data.length === 1 ? '' : 's'})\n`);
 }
 
 export function errorMessage(err: unknown): string {

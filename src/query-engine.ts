@@ -8,6 +8,11 @@ export interface QueryResult<T> {
   data: T[];
 }
 
+export interface ColumnInfo {
+  name: string;
+  type: ColumnType;
+}
+
 export class QueryEngine<T extends Record<string, any> = Record<string, any>> {
   private data: T[];
   private columns: Map<string, ColumnType>;
@@ -43,6 +48,10 @@ export class QueryEngine<T extends Record<string, any> = Record<string, any>> {
     return {
       data: results,
     };
+  }
+
+  public getColumnsInfo(): ColumnInfo[] {
+    return [...this.columns.entries()].map(([name, type]) => ({ name, type }));
   }
 
   private parseQuery(query: string): Query {
